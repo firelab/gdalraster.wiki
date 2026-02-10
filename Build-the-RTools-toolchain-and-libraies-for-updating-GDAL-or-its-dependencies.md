@@ -1,4 +1,4 @@
-Copied from https://github.com/firelab/gdalraster/issues/858, which was for adding `muparser` in RTools and enabling it in GDAL. These notes useful for building the cross-compiler toolchain in Linux and testing changes under a Windows 11 virtual machine. Copied selected notes from that issue, unedited.
+Copied from https://github.com/firelab/gdalraster/issues/858, which was for adding `muparser` in RTools and enabling in GDAL. These are notes useful for building the cross-compiler tool chain in Linux, and testing changes under a Windows 11 virtual machine. Copied selected notes from that issue, otherwise unedited for now.
 
 Section _Adding/updating an MXE package_ in [Howto: Building R-devel and packages on Windows](https://cran.r-project.org/bin/windows/base/howto-R-devel.html) (Tomas Kalibera):
 
