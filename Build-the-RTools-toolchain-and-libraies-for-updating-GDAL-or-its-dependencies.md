@@ -109,8 +109,6 @@ In i.p(...) :
 
 </details>
 
-Documentation cont'd
-
 ### Attempt 2 Building the toolchain and libraries from source with `muparser` enabled (succeeds)
 
 _Updated test environment_
