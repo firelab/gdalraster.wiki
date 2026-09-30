@@ -1,4 +1,4 @@
-Copied from https://github.com/firelab/gdalraster/issues/858, which was for adding `muparser` in RTools and enabling in GDAL. These are notes useful for building the cross-compiler tool chain in Linux, and testing changes under a Windows 11 virtual machine. Copied selected notes from that issue, otherwise unedited for now.
+Copied and condensed from https://github.com/firelab/gdalraster/issues/858, which was for adding `muparser` in RTools and enabling in GDAL. These are notes useful for building the cross-compiler tool chain in Linux, and testing changes under a Windows 11 virtual machine.
 
 ## Build the RTools toolchain and libraies for updating GDAL or its dependencies
 
@@ -20,11 +20,9 @@ Section _Building the toolchain and libraries from source_
 >Scripts for setting up the build in docker running Ubuntu, Debian or Fedora are available [here](https://svn.r-project.org/R-dev-web/trunk/WindowsBuilds/winutf8/ucrt3/toolchain_libs/). However, this is easy enough and convenient to run natively. On Ubuntu 24.04, following the [MXE documentation](https://mxe.cc/#requirements-debian), install these packages...
 
 
-### Attempt 1 Building the toolchain and libraries from source (fails)
+### Building the toolchain and libraries from source
 
 Attempt to build the cross-compiler tool chain and bundled libraries on Linux, and then move them to a Windows machine and test.
-
-_Important caveat_: Currently the only Windows machine I have access to is a work laptop, without admin access, running automated desktop management that may interfere with these processes.
 
 Start with a working RTools 4.5, revision 6691, that successfully builds R packages including gdalraster on Windows.
 
@@ -40,97 +38,18 @@ chmod +x build_in_docker.sh
 
 The build appears to complete successfully and expected output is in the created directory `build`, including file `gcc14_ucrt3_full.tar.zst`. From that file, the directory `x86_64-w64-mingw32.static.posix` is copied to the Windows machine, over the existing directory in the RTools installation, as described in section _Adding/updating an MXE package_ in [Howto: Building R-devel and packages on Windows](https://cran.r-project.org/bin/windows/base/howto-R-devel.html).
 
-Attempt to install gdalraster in R fails without much detail in the error messages:
+_Test environment_
 
-<details>
-<summary>Output</summary>
-
-```
-── R CMD build ─────────────────────────────────────────────────────────────────────────────────────────────────────────
-   checking for file 'C:\Users\christoney\AppData\Local\Temp\RtmpYLg45I\remotesb1017772218\firelab-gdalraster-d594e8c/DE✔  checking for file 'C:\Users\christoney\AppData\Local\Temp\RtmpYLg45I\remotesb1017772218\firelab-gdalraster-d594e8c/DESCRIPTION' (585ms)
-─  preparing 'gdalraster': (5.6s)
-✔  checking DESCRIPTION meta-information ...
-─  cleaning src
-─  checking for LF line-endings in source and make files and shell scripts (2.8s)
-─  checking for empty or unneeded directories
-─  building 'gdalraster_2.4.0.tar.gz' (3.8s)
-   Warning: file 'gdalraster/cleanup' did not have execute permissions: corrected
-   Warning: file 'gdalraster/configure' did not have execute permissions: corrected
-
-* installing *source* package 'gdalraster' ...
-** this is package 'gdalraster' version '2.4.0'
-** using staged installation
-
-   **********************************************
-   WARNING: this package has a configure script
-         It probably needs manual configuration
-   **********************************************
-
-
-** libs
-rm -f gdalraster.dll RcppExports.o cmb_table.o gdal_dt.o gdal_exp.o gdal_mdim.o gdal_vsi.o gdalalg.o gdalraster.o gdalvector.o geom_api.o ogr_util.o progress_r.o rcpp_util.o running_stats.o srs_api.o transform.o vsifile.o
-cp -r "D:/rtools45/x86_64-w64-mingw32.static.posix/share/gdal" ../inst/
-cp -r "D:/rtools45/x86_64-w64-mingw32.static.posix/share/proj" ../inst/
-g++  -std=gnu++17 -I"C:/R/R-45~1.0/include" -DNDEBUG  -I'C:/R/R-4.5.0/library/nanoarrow/include' -I'C:/R/R-4.5.0/library/Rcpp/include' -I'C:/R/R-4.5.0/library/RcppInt64/include'   -I"D:/rtools45/x86_64-w64-mingw32.static.posix/include"      -O2 -Wall  -mfpmath=sse -msse2 -mstackrealign    -c RcppExports.cpp -o RcppExports.o
-g++  -std=gnu++17 -I"C:/R/R-45~1.0/include" -DNDEBUG  -I'C:/R/R-4.5.0/library/nanoarrow/include' -I'C:/R/R-4.5.0/library/Rcpp/include' -I'C:/R/R-4.5.0/library/RcppInt64/include'   -I"D:/rtools45/x86_64-w64-mingw32.static.posix/include"      -O2 -Wall  -mfpmath=sse -msse2 -mstackrealign    -c cmb_table.cpp -o cmb_table.o
-g++  -std=gnu++17 -I"C:/R/R-45~1.0/include" -DNDEBUG  -I'C:/R/R-4.5.0/library/nanoarrow/include' -I'C:/R/R-4.5.0/library/Rcpp/include' -I'C:/R/R-4.5.0/library/RcppInt64/include'   -I"D:/rtools45/x86_64-w64-mingw32.static.posix/include"      -O2 -Wall  -mfpmath=sse -msse2 -mstackrealign    -c gdal_dt.cpp -o gdal_dt.o
-g++  -std=gnu++17 -I"C:/R/R-45~1.0/include" -DNDEBUG  -I'C:/R/R-4.5.0/library/nanoarrow/include' -I'C:/R/R-4.5.0/library/Rcpp/include' -I'C:/R/R-4.5.0/library/RcppInt64/include'   -I"D:/rtools45/x86_64-w64-mingw32.static.posix/include"      -O2 -Wall  -mfpmath=sse -msse2 -mstackrealign    -c gdal_exp.cpp -o gdal_exp.o
-g++  -std=gnu++17 -I"C:/R/R-45~1.0/include" -DNDEBUG  -I'C:/R/R-4.5.0/library/nanoarrow/include' -I'C:/R/R-4.5.0/library/Rcpp/include' -I'C:/R/R-4.5.0/library/RcppInt64/include'   -I"D:/rtools45/x86_64-w64-mingw32.static.posix/include"      -O2 -Wall  -mfpmath=sse -msse2 -mstackrealign    -c gdal_mdim.cpp -o gdal_mdim.o
-g++  -std=gnu++17 -I"C:/R/R-45~1.0/include" -DNDEBUG  -I'C:/R/R-4.5.0/library/nanoarrow/include' -I'C:/R/R-4.5.0/library/Rcpp/include' -I'C:/R/R-4.5.0/library/RcppInt64/include'   -I"D:/rtools45/x86_64-w64-mingw32.static.posix/include"      -O2 -Wall  -mfpmath=sse -msse2 -mstackrealign    -c gdal_vsi.cpp -o gdal_vsi.o
-g++  -std=gnu++17 -I"C:/R/R-45~1.0/include" -DNDEBUG  -I'C:/R/R-4.5.0/library/nanoarrow/include' -I'C:/R/R-4.5.0/library/Rcpp/include' -I'C:/R/R-4.5.0/library/RcppInt64/include'   -I"D:/rtools45/x86_64-w64-mingw32.static.posix/include"      -O2 -Wall  -mfpmath=sse -msse2 -mstackrealign    -c gdalalg.cpp -o gdalalg.o
-g++  -std=gnu++17 -I"C:/R/R-45~1.0/include" -DNDEBUG  -I'C:/R/R-4.5.0/library/nanoarrow/include' -I'C:/R/R-4.5.0/library/Rcpp/include' -I'C:/R/R-4.5.0/library/RcppInt64/include'   -I"D:/rtools45/x86_64-w64-mingw32.static.posix/include"      -O2 -Wall  -mfpmath=sse -msse2 -mstackrealign    -c gdalraster.cpp -o gdalraster.o
-g++  -std=gnu++17 -I"C:/R/R-45~1.0/include" -DNDEBUG  -I'C:/R/R-4.5.0/library/nanoarrow/include' -I'C:/R/R-4.5.0/library/Rcpp/include' -I'C:/R/R-4.5.0/library/RcppInt64/include'   -I"D:/rtools45/x86_64-w64-mingw32.static.posix/include"      -O2 -Wall  -mfpmath=sse -msse2 -mstackrealign    -c gdalvector.cpp -o gdalvector.o
-g++  -std=gnu++17 -I"C:/R/R-45~1.0/include" -DNDEBUG  -I'C:/R/R-4.5.0/library/nanoarrow/include' -I'C:/R/R-4.5.0/library/Rcpp/include' -I'C:/R/R-4.5.0/library/RcppInt64/include'   -I"D:/rtools45/x86_64-w64-mingw32.static.posix/include"      -O2 -Wall  -mfpmath=sse -msse2 -mstackrealign    -c geom_api.cpp -o geom_api.o
-g++  -std=gnu++17 -I"C:/R/R-45~1.0/include" -DNDEBUG  -I'C:/R/R-4.5.0/library/nanoarrow/include' -I'C:/R/R-4.5.0/library/Rcpp/include' -I'C:/R/R-4.5.0/library/RcppInt64/include'   -I"D:/rtools45/x86_64-w64-mingw32.static.posix/include"      -O2 -Wall  -mfpmath=sse -msse2 -mstackrealign    -c ogr_util.cpp -o ogr_util.o
-g++  -std=gnu++17 -I"C:/R/R-45~1.0/include" -DNDEBUG  -I'C:/R/R-4.5.0/library/nanoarrow/include' -I'C:/R/R-4.5.0/library/Rcpp/include' -I'C:/R/R-4.5.0/library/RcppInt64/include'   -I"D:/rtools45/x86_64-w64-mingw32.static.posix/include"      -O2 -Wall  -mfpmath=sse -msse2 -mstackrealign    -c progress_r.cpp -o progress_r.o
-g++  -std=gnu++17 -I"C:/R/R-45~1.0/include" -DNDEBUG  -I'C:/R/R-4.5.0/library/nanoarrow/include' -I'C:/R/R-4.5.0/library/Rcpp/include' -I'C:/R/R-4.5.0/library/RcppInt64/include'   -I"D:/rtools45/x86_64-w64-mingw32.static.posix/include"      -O2 -Wall  -mfpmath=sse -msse2 -mstackrealign    -c rcpp_util.cpp -o rcpp_util.o
-g++  -std=gnu++17 -I"C:/R/R-45~1.0/include" -DNDEBUG  -I'C:/R/R-4.5.0/library/nanoarrow/include' -I'C:/R/R-4.5.0/library/Rcpp/include' -I'C:/R/R-4.5.0/library/RcppInt64/include'   -I"D:/rtools45/x86_64-w64-mingw32.static.posix/include"      -O2 -Wall  -mfpmath=sse -msse2 -mstackrealign    -c running_stats.cpp -o running_stats.o
-g++  -std=gnu++17 -I"C:/R/R-45~1.0/include" -DNDEBUG  -I'C:/R/R-4.5.0/library/nanoarrow/include' -I'C:/R/R-4.5.0/library/Rcpp/include' -I'C:/R/R-4.5.0/library/RcppInt64/include'   -I"D:/rtools45/x86_64-w64-mingw32.static.posix/include"      -O2 -Wall  -mfpmath=sse -msse2 -mstackrealign    -c srs_api.cpp -o srs_api.o
-g++  -std=gnu++17 -I"C:/R/R-45~1.0/include" -DNDEBUG  -I'C:/R/R-4.5.0/library/nanoarrow/include' -I'C:/R/R-4.5.0/library/Rcpp/include' -I'C:/R/R-4.5.0/library/RcppInt64/include'   -I"D:/rtools45/x86_64-w64-mingw32.static.posix/include"      -O2 -Wall  -mfpmath=sse -msse2 -mstackrealign    -c transform.cpp -o transform.o
-g++  -std=gnu++17 -I"C:/R/R-45~1.0/include" -DNDEBUG  -I'C:/R/R-4.5.0/library/nanoarrow/include' -I'C:/R/R-4.5.0/library/Rcpp/include' -I'C:/R/R-4.5.0/library/RcppInt64/include'   -I"D:/rtools45/x86_64-w64-mingw32.static.posix/include"      -O2 -Wall  -mfpmath=sse -msse2 -mstackrealign    -c vsifile.cpp -o vsifile.o
-D:\rtools45\x86_64-w64-mingw32.static.posix\bin\nm.exe: 'RcppExports.o': No such file
-D:\rtools45\x86_64-w64-mingw32.static.posix\bin\nm.exe: 'cmb_table.o': No such file
-D:\rtools45\x86_64-w64-mingw32.static.posix\bin\nm.exe: 'gdal_dt.o': No such file
-D:\rtools45\x86_64-w64-mingw32.static.posix\bin\nm.exe: 'gdal_exp.o': No such file
-D:\rtools45\x86_64-w64-mingw32.static.posix\bin\nm.exe: 'gdal_mdim.o': No such file
-D:\rtools45\x86_64-w64-mingw32.static.posix\bin\nm.exe: 'gdal_vsi.o': No such file
-D:\rtools45\x86_64-w64-mingw32.static.posix\bin\nm.exe: 'gdalalg.o': No such file
-D:\rtools45\x86_64-w64-mingw32.static.posix\bin\nm.exe: 'gdalraster.o': No such file
-D:\rtools45\x86_64-w64-mingw32.static.posix\bin\nm.exe: 'gdalvector.o': No such file
-D:\rtools45\x86_64-w64-mingw32.static.posix\bin\nm.exe: 'geom_api.o': No such file
-D:\rtools45\x86_64-w64-mingw32.static.posix\bin\nm.exe: 'ogr_util.o': No such file
-D:\rtools45\x86_64-w64-mingw32.static.posix\bin\nm.exe: 'progress_r.o': No such file
-D:\rtools45\x86_64-w64-mingw32.static.posix\bin\nm.exe: 'rcpp_util.o': No such file
-D:\rtools45\x86_64-w64-mingw32.static.posix\bin\nm.exe: 'running_stats.o': No such file
-D:\rtools45\x86_64-w64-mingw32.static.posix\bin\nm.exe: 'srs_api.o': No such file
-D:\rtools45\x86_64-w64-mingw32.static.posix\bin\nm.exe: 'transform.o': No such file
-D:\rtools45\x86_64-w64-mingw32.static.posix\bin\nm.exe: 'vsifile.o': No such file
-g++ -shared -s -static-libgcc -o gdalraster.dll tmp.def RcppExports.o cmb_table.o gdal_dt.o gdal_exp.o gdal_mdim.o gdal_vsi.o gdalalg.o gdalraster.o gdalvector.o geom_api.o ogr_util.o progress_r.o rcpp_util.o running_stats.o srs_api.o transform.o vsifile.o -LD:/rtools45/x86_64-w64-mingw32.static.posix/lib -lgdal -larmadillo -lopenblas -lgomp -lmingwthrd -lgfortran -lquadmath -lgeotiff -lpoppler -lharfbuzz -lfreetype -lharfbuzz_too -lfreetype_too -lglib-2.0 -lintl -latomic -lwinmm -lshlwapi -luuid -lpng -lgif -lnetcdf -lhdf5_hl -lblosc -llz4 -lgta -lmfhdf -lportablexdr -ldf -lkea -lhdf5_cpp -lhdf5 -lwsock32 -lsz -lopenjp2 -llcms2 -lpng16 -lpcre2-8 -lspatialite -ladvapi32 -lbrotlidec -lbrotlicommon -lssh2 -lgcrypt -lgpg-error -lnghttp2 -lpsl -lidn2 -lunistring -lcharset -ldl -lmysqlclient -lpq -lpgcommon -lpgport -lpthread -lwldap32 -lsecur32 -lodbc32 -lodbccp32 -lfreexl -liconv -lminizip -lbz2 -lbcrypt -lssl -lcrypto -lws2_32 -lgdi32 -lcrypt32 -lexpat -lxml2 -lgeos_c -lgeos -lpsapi -lproj -lshell32 -lole32 -lsqlite3 -ltiff -lwebp -lsharpyuv -lm -lzstd -llzma -ljpeg -ldeflate -lz -lcurl -ljson-c -lstdc++ -LD:/rtools45/x86_64-w64-mingw32.static.posix/lib -lcurl -lsecur32 -lnghttp2 -lidn2 -lunistring -liconv -lcharset -lwldap32 -lssh2 -lssh2 -lgcrypt -lgpg-error -lws2_32 -lz -lgcrypt -lgpg-error -lws2_32 -lgcrypt -lgpg-error -lws2_32 -lgcrypt -lgpg-error -lws2_32 -lz -lpsl -lunistring -lws2_32 -lidn2 -lunistring -liconv -lcharset -lbcrypt -ladvapi32 -lcrypt32 -lssl -lcrypto -lssl -lz -lws2_32 -lgdi32 -lcrypt32 -lcrypto -lz -lws2_32 -lgdi32 -lcrypt32 -lgdi32 -lzstd -lbrotlidec -lbrotlidec -lbrotlicommon -lbrotlicommon -lz -lpsl -lunistring -lws2_32 -lidn2 -lunistring -liconv -lcharset -lbrotlidec -lbrotlicommon -lpthread -LD:/rtools45/x86_64-w64-mingw32.static.posix -LD:/rtools45/x86_64-w64-mingw32.static.posix -lsecur32 -lidn2 -lunistring -liconv -lcharset -lwldap32 -lssh2 -lgcrypt -lgpg-error -lws2_32 -lz -lgcrypt -lgpg-error -lws2_32 -lgcrypt -lgpg-error -lws2_32 -lws2_32 -lz -lpsl -lunistring -lws2_32 -lidn2 -lunistring -liconv -lcharset -lbcrypt -ladvapi32 -lcrypt32 -lssl -lcrypto -lz -lws2_32 -lgdi32 -lcrypt32 -lcrypto -lz -lws2_32 -lgdi32 -lcrypt32 -lgdi32 -lbrotlidec -lbrotlidec -lbrotlicommon -lbrotlicommon -lunistring -lws2_32 -lidn2 -lunistring -liconv -lcharset -lbrotlicommon -lpthread -liconv -lcharset -lz -LD:/rtools45/x86_64-w64-mingw32.static.posix/lib -lbrotlicommon -LD:/rtools45/x86_64-w64-mingw32.static.posix -lz -lws2_32 -lgdi32 -lcrypt32 -lcrypto -lgdi32 -lcrypt32 -lunistring -lidn2 -lunistring -liconv -lcharset -lgcrypt -lgpg-error -lws2_32 -lz -LD:/rtools45/x86_64-w64-mingw32.static.posix/lib -lgcrypt -lgpg-error -lws2_32 -LD:/rtools45/x86_64-w64-mingw32.static.posix/lib -LD:/rtools45/x86_64-w64-mingw32.static.posix/lib -LD:/rtools45/x86_64-w64-mingw32.static.posix/lib -LD:/rtools45/x86_64-w64-mingw32.static.posix/lib -lgcrypt -lgpg-error -lws2_32 -LD:/rtools45/x86_64-w64-mingw32.static.posix/lib -lws2_32 -liconv -lcharset -lz -lbrotlidec -LD:/rtools45/x86_64-w64-mingw32.static.posix/lib -lbrotlicommon -lzstd -lssl -LD:/rtools45/x86_64-w64-mingw32.static.posix -lz -lws2_32 -lgdi32 -lcrypt32 -lcrypto -lgdi32 -lcrypt32 -lunistring -liconv -lcharset -lssh2 -lgcrypt -lgpg-error -lws2_32 -lz -LD:/rtools45/x86_64-w64-mingw32.static.posix/lib -lgcrypt -lgpg-error -lws2_32 -LD:/rtools45/x86_64-w64-mingw32.static.posix/lib -LD:/rtools45/x86_64-w64-mingw32.static.posix/lib -LD:/rtools45/x86_64-w64-mingw32.static.posix/lib -LD:/rtools45/x86_64-w64-mingw32.static.posix/lib -lgcrypt -lgpg-error -lws2_32 -LD:/rtools45/x86_64-w64-mingw32.static.posix/lib -lgcrypt -lgpg-error -lz -lnghttp2 -lpsl -lunistring -lws2_32 -lidn2 -lunistring -liconv -lcharset -lLerc -lstdc++ -LD:/rtools45/x86_64-w64-mingw32.static.posix/lib/x64 -LD:/rtools45/x86_64-w64-mingw32.static.posix/lib -LC:/R/R-45~1.0/bin/x64 -lR
-no DLL was created
-ERROR: compilation failed for package 'gdalraster'
-* removing 'C:/R/R-4.5.0/library/gdalraster'
-Warning message:
-In i.p(...) :
-  installation of package 'C:/Users/CHRIST~1/AppData/Local/Temp/RtmpYLg45I/fileb1067859fc/gdalraster_2.4.0.tar.gz' had non-zero exit status
-```
-
-</details>
-
-### Attempt 2 Building the toolchain and libraries from source with `muparser` enabled (succeeds)
-
-_Updated test environment_
 Windows 11 VM using `LXD` on Ubuntu 24.04, R 4.5.2, RTools45 installed with admin access (mainly, no user-level restrictions/group policy settings/desktop management etc. as noted in the Attempt 1 caveat):
 * LXD Win11 set-up tutorial from Canonical: https://ubuntu.com/tutorials/how-to-install-a-windows-11-vm-using-lxd#1-overview
 * LXD ref: https://documentation.ubuntu.com/lxd/latest/
 * helpful tips, esp. "If your Win11 VM has no internet access, it may be necessary to adjust the Firewall rules of the LXD bridge network.": https://christaylordeveloper.co.uk/articles/run-win11-in-lxd-lxc-virtual-machine/
 
-Building the unmodified toolchain from source and testing on Windows, as described in Attempt 1 above, succeeds when tested under the Windows 11 VM.
-
 A second build was done with `muparser` enabled:
 * `-DGDAL_USE_MUPARSER:BOOL=ON` added in `.../toolchain_libs/mxe/src/gdal.mk`
 * `muparser` added in `settings.mk` to the `LOCAL_PKG_LIST`
 
-(Edit: we probably should also add `muparser` to `$(PKG)_DEPS` in `gdal.mk`, but that was not done for Attempt 2 and appears to work without it.)
+(Edit: we probably should also add `muparser` to `$(PKG)_DEPS` in `gdal.mk`, but also appears to work without it.)
 
 `muparser` is now available as a VRT expression dialect in R Windows (previously gave `"none"`):
 ```r
@@ -147,7 +66,7 @@ gdal_get_driver_md("VRT", "ExpressionDialects")
 #> [1] "muparser"
 ```
 
-### Attempt 3: Building the toolchain and libraries from source, with a branch-specific GDAL development version
+### Building the toolchain and libraries from source, with a branch-specific GDAL development version
 
 Not needed specifically for `muparser`, but adding this for documentation and potential future reference. In some cases we may want to build a modified GDAL, e.g., a development branch for an unmerged PR. The MXE build can use "branch tracking" as described in https://mxe.cc/#creating-packages.
 
